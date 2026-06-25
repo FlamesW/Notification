@@ -1,14 +1,26 @@
 -- // Credits: https://github.com/lxte/projects/tree/main/UI/NotificationLibrary
-local cloneref = (cloneref or clonereference or function(instance: any)
+local cloneref: (Instance) -> Instance = (cloneref or clonereference or function(instance: Instance)
     return instance
 end)
 
+-- Performance Optimizations
+local Game = game
+
+local type, typeof, pcall, warn, next, setmetatable = 
+    type, typeof, pcall, warn, next, setmetatable
+
+local table_remove, table_find = 
+    table.remove, table.find
+
+local task_wait, task_delay, math_huge = 
+    task.wait, task.delay, math.huge
+
 -- Services
-local InsertService = game:GetService("InsertService")
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local CoreGui = cloneref(game:GetService("CoreGui"))
+local InsertService = Game:GetService("InsertService")
+local Players = Game:GetService("Players")
+local RunService = Game:GetService("RunService")
+local TweenService = Game:GetService("TweenService")
+local CoreGui = cloneref(Game:GetService("CoreGui"))
 
 -- UI Protection
 local protectgui = protectgui or (syn and syn.protect_gui) or function() end
@@ -34,7 +46,7 @@ local function SafeParentUI(Instance: Instance, Parent: Instance | () -> Instanc
     end)
 
     if not (success and Instance.Parent) then
-        Instance.Parent = Players.LocalPlayer:WaitForChild("PlayerGui", math.huge)
+        Instance.Parent = Players.LocalPlayer:WaitForChild("PlayerGui", math_huge)
     end
 end
 
@@ -60,8 +72,8 @@ end
 local Tween = function(Object: Instance, Info: { [string]: any }, Properties: { [string]: any })
     for Property, Value in next, Properties do
         if (typeof(Value) == "boolean") then
-            table.remove(Properties, table.find(Properties, Property))
-            task.delay(0.5, function()
+            table_remove(Properties, table_find(Properties, Property))
+            task_delay(0.5, function()
                 SetProperty(Object, Property, Value)
             end)
         end
@@ -193,19 +205,19 @@ Notification.Create = function(self: typeof(Notification:New()), Configuration: 
         if (not Destroyed) then
             Destroyed = true
             MultiTween({ 0.75, Enum.EasingStyle.Quint }, Animate(false))
-            task.wait(0.6)
+            task_wait(0.6)
             Sizer:Destroy()
         end
     end
 
     -- Rest
     Notification.AutomaticSize = Enum.AutomaticSize.None
-    MultiTween({ 0, Enum.EasingStyle.Quint }, Animate(false)) task.wait()
+    MultiTween({ 0, Enum.EasingStyle.Quint }, Animate(false)) task_wait()
     MultiTween({ 0.75, Enum.EasingStyle.Quint }, Animate(true))
     Notification.Visible = true
     Notification.Ignore.Close.MouseButton1Click:Connect(Remove)
 
-    task.delay(Configuration.Duration or 5, function()
+    task_delay(Configuration.Duration or 5, function()
         Remove()
     end)
 end
